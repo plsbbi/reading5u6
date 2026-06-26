@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác - Ms Lê Hằng English</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --secondary: #00CEC9;
+            --accent: #FD79A8;
+            --bg-color: #FDCB6E;
+            --correct: #00B894;
+            --wrong: #D63031;
+            --text: #2D3436;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #A8E6CF 0%, #DCEDC1 50%, #FFD3B6 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext x='10' y='30' font-size='20'%3E🎒%3C/text%3E%3Ctext x='60' y='60' font-size='20'%3E🧑‍🤝‍🧑%3C/text%3E%3Ctext x='30' y='90' font-size='20'%3E🏫%3C/text%3E%3Ctext x='80' y='20' font-size='20'%3E⭐%3C/text%3E%3C/svg%3E");
+            opacity: 0.15;
+            z-index: 0;
+            animation: floatSVG 30s linear infinite;
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes floatSVG { from { background-position: 0 0; } to { background-position: 500px 500px; } }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .top-bar h5 { color: var(--primary); font-size: 1rem; font-weight: 900; }
+
+        .timer-box { display: flex; align-items: center; gap: 15px; }
+        .timer-btn { background: var(--accent); color: var(--white); border: none; padding: 8px 15px; border-radius: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #E84393; transition: all 0.1s; }
+        .timer-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #E84393; }
+        .timer-display { font-size: 1.4rem; font-weight: 900; background: var(--text); color: var(--secondary); padding: 5px 15px; border-radius: 8px; }
+
+        .warning-banner { background: #FFF3CD; color: #856404; padding: 10px; text-align: center; font-weight: 700; font-size: 0.9rem; border-bottom: 2px solid #FFEBAA; z-index: 10; position: relative; }
+        .warning-banner span { color: #D63031; font-weight: 900; }
+
+        .main-container { display: flex; flex: 1; overflow: hidden; gap: 20px; padding: 20px; z-index: 5; position: relative; }
+
+        .panel { flex: 1; background: rgba(255, 255, 255, 0.95); border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); padding: 20px; overflow-y: auto; border: 3px solid var(--white); }
+        .panel::-webkit-scrollbar { width: 8px; }
+        .panel::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 10px; }
+
+        .section-title { font-size: 1.3rem; font-weight: 900; color: var(--primary); border-bottom: 3px dashed var(--secondary); padding-bottom: 10px; margin-bottom: 15px; display: inline-block; }
+
+        .passage-card { background: #F8F9FA; padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 2px solid #DFE6E9; }
+        .passage-card h3 { color: var(--text); margin-bottom: 10px; font-size: 1.1rem; }
+        .passage-text { line-height: 1.6; font-size: 1rem; margin-bottom: 10px; white-space: pre-wrap; }
+        
+        .translate-btn { background: var(--secondary); color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .translate-btn:hover { background: #81ECEC; }
+        .translation-box { display: none; background: #E0F7FA; padding: 10px; border-left: 4px solid var(--secondary); border-radius: 0 10px 10px 0; margin-top: 10px; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+
+        .glossary-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+        .glossary-table th, .glossary-table td { padding: 8px; border: 1px solid #DFE6E9; text-align: left; }
+        .glossary-table th { background: var(--primary); color: var(--white); font-weight: 900; }
+        .type-badge { background: var(--bg-color); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+
+        .question-card { background: var(--white); padding: 15px; border-radius: 16px; margin-bottom: 20px; border: 2px solid #DFE6E9; box-shadow: 0 4px 0 #DFE6E9; }
+        .question-title { font-weight: 900; color: var(--primary); margin-bottom: 10px; }
+        .question-text { font-size: 1.05rem; margin-bottom: 15px; font-weight: 700; }
+        
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: #F1F2F6; border: 2px solid #CED6E0; border-radius: 12px; padding: 12px; text-align: left; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.1s; box-shadow: 0 4px 0 #CED6E0; }
+        .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #CED6E0; }
+        .option-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #CED6E0; }
+        
+        .option-btn.correct { background: var(--correct) !important; color: var(--white) !important; border-color: #009432 !important; box-shadow: 0 4px 0 #009432 !important; }
+        .option-btn.wrong { background: var(--wrong) !important; color: var(--white) !important; border-color: #B33939 !important; box-shadow: 0 4px 0 #B33939 !important; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+
+        .explanation-box { display: none; background: #F4F4F6; border-left: 5px solid var(--primary); border-radius: 8px; padding: 15px; margin-top: 15px; font-size: 0.95rem; line-height: 1.6; animation: fadeIn 0.3s; }
+        .exp-step { margin-bottom: 8px; }
+        .exp-step strong { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+        .shake { animation: shake 0.4s; }
+
+        .submit-btn { width: 100%; background: var(--correct); color: var(--white); font-size: 1.2rem; font-weight: 900; padding: 15px; border: none; border-radius: 15px; cursor: pointer; box-shadow: 0 6px 0 #009432; transition: all 0.1s; margin-top: 10px; }
+        .submit-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #009432; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center; }
+        .modal-content { background: var(--white); padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-score { font-size: 3rem; font-weight: 900; color: var(--primary); margin: 10px 0; }
+        .modal-msg { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; line-height: 1.5; }
+        .close-modal { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #E84393; }
+
+        canvas#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <h5>Giáo viên tạo: Ms Lê Hằng English</h5>
+        <div class="timer-box">
+            <button class="timer-btn" id="startTimerBtn">BẮT ĐẦU TÍNH GIỜ LÀM BÀI</button>
+            <div class="timer-display" id="timerDisplay">10:00</div>
+        </div>
+    </div>
+
+    <div class="warning-banner">
+        ⚠️ <span>LỜI NHẮC CỰC KỲ QUAN TRỌNG:</span> Chỉ có đọc kỹ giải thích ngay sau mỗi câu, sau đó ghi lại từ vựng/cấu trúc mới vào vở để học thì mới thực sự giỏi lên. Làm cho xong mà không đọc giải thích hay đọc qua loa không ghi chép thì chỉ tốn thời gian vô ích! * Kéo tới đâu, làm tới đó! *
+    </div>
+
+    <div class="main-container">
+        <!-- Cột Reading -->
+        <div class="panel" id="readingPanel">
+            <div class="section-title">📖 READING PASSAGES</div>
+            <div id="passagesContainer"></div>
+            
+            <div class="section-title" style="margin-top: 20px;">📚 GLOSSARY (TỪ VỰNG ACADEMIC)</div>
+            <table class="glossary-table">
+                <thead><tr><th>Từ vựng</th><th>Loại từ</th><th>Nghĩa tiếng Việt</th></tr></thead>
+                <tbody id="glossaryContainer"></tbody>
+            </table>
+        </div>
+
+        <!-- Cột Bài tập -->
+        <div class="panel" id="exercisePanel">
+            <div class="section-title">✍️ EXERCISES</div>
+            <div id="questionsContainer"></div>
+            <button class="submit-btn" id="submitBtn">🎉 NỘP BÀI XEM ĐIỂM 🎉</button>
+        </div>
+    </div>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 style="color: var(--primary);">KẾT QUẢ CỦA CON</h2>
+            <div class="modal-score" id="finalScore">0/0</div>
+            <div class="modal-msg" id="finalMsg"></div>
+            <button class="close-modal" id="closeModalBtn">Đóng & Xem Lại</button>
+        </div>
+    </div>
+
+<script>
+// --- DỮ LIỆU ĐỀ BÀI (100% TOÀN VẸN) ---
+const db = {
+    passages: [
+        {
+            id: "ex16_1",
+            title: "Exercise 16 ❶ - Friends Personality Quiz!",
+            en: "Announcement: Friends Personality Quiz!\nDo you want (1)_____ what kind of friend you are? Come and try our Friends Personality Quiz! It’s fun, easy, and only (2)_____ a few minutes. You will answer simple questions about your likes, hobbies, and how you help your friends. (3)_____ the end, you will learn more about (4)_____ friendship style - are you a kind helper, a fun buddy, or a good listener?\nDate: This Friday\nPlace: Room 3A\nTime: 10:30 a.m.\nBring a smile and enjoy with your friends!",
+            vi: "Thông báo: Bài trắc nghiệm tính cách bạn bè!\nBạn có muốn (1) biết mình là kiểu người bạn như thế nào không? Hãy đến và thử Bài trắc nghiệm tính cách bạn bè của chúng tôi! Nó rất thú vị, dễ dàng và chỉ (2) mất vài phút. Bạn sẽ trả lời những câu hỏi đơn giản về sở thích, thói quen và cách bạn giúp đỡ bạn bè. (3) Vào cuối chương trình, bạn sẽ hiểu thêm về phong cách tình bạn của (4) bạn - bạn là một người hay giúp đỡ tử tế, một người bạn vui vẻ hay một người biết lắng nghe?\nNgày: Thứ Sáu tuần này\nĐịa điểm: Phòng 3A\nThời gian: 10:30 sáng.\nHãy mang theo nụ cười và tận hưởng cùng bạn bè!"
+        },
+        {
+            id: "ex16_2",
+            title: "Exercise 16 ❷ - Notice: My Friends",
+            en: "Notice: My Friends\nI have many good friends (1)____ school. They are kind, funny, and (2)_____. We play games and study together every day. My best friend is Nam. He is friendly and always (3)______ me with homework. On weekends, we go to the park or play football. I feel happy when I am with my friends. We laugh, talk, and have a great time. Friends are important because they make life fun and special. Let’s always be good friends and (4)_____ care of one another!\nDo you have good friends too?",
+            vi: "Thông báo: Những người bạn của tôi\nTôi có rất nhiều bạn tốt (1) ở trường. Họ tốt bụng, vui tính và (2) hay giúp đỡ. Chúng tôi chơi trò chơi và học cùng nhau mỗi ngày. Bạn thân nhất của tôi là Nam. Cậu ấy rất thân thiện và luôn (3) giúp đỡ tôi làm bài tập về nhà. Cuối tuần, chúng tôi đi công viên hoặc đá bóng. Tôi cảm thấy hạnh phúc khi ở bên bạn bè. Chúng tôi cười, nói chuyện và có khoảng thời gian tuyệt vời. Bạn bè rất quan trọng vì họ làm cho cuộc sống trở nên thú vị và đặc biệt. Hãy luôn là những người bạn tốt và (4) chăm sóc lẫn nhau nhé!\nBạn cũng có những người bạn tốt chứ?"
+        },
+        {
+            id: "ex16_3",
+            title: "Exercise 16 ❸ - Advertisement: My Friends",
+            en: "Advertisement: My Friends – A Gift in Life!\nDo you have (1)______ friends? I do! My friends are always there for me. We play, laugh, and study together. They help me when I’m sad and cheer me (2)_____. My best friend is Linh. She is kind and always smiles. On Sundays, we (3)_____ bikes and eat ice cream. Having friends makes life fun and happy. Good friends share, listen, and care.\nLet’s (4)______ friendship every day!\nBe a good friend – it starts with you!\nFriends make everything better!",
+            vi: "Quảng cáo: Bạn bè – Một món quà trong cuộc sống!\nBạn có những người bạn (1) tuyệt vời không? Tôi có đấy! Bạn bè của tôi luôn ở bên cạnh tôi. Chúng tôi cùng nhau chơi đùa, cười nói và học tập. Họ giúp đỡ khi tôi buồn và cổ vũ tôi (2) vui lên. Bạn thân nhất của tôi là Linh. Bạn ấy tốt bụng và luôn mỉm cười. Vào các ngày Chủ nhật, chúng tôi (3) đạp xe và ăn kem. Có bạn bè làm cho cuộc sống trở nên vui vẻ và hạnh phúc. Những người bạn tốt luôn biết chia sẻ, lắng nghe và quan tâm.\nHãy (4) tôn vinh tình bạn mỗi ngày!\nHãy là một người bạn tốt – điều đó bắt đầu từ chính bạn!\nBạn bè làm cho mọi thứ trở nên tốt đẹp hơn!"
+        },
+        {
+            id: "ex17_1",
+            title: "Exercise 17 ❶ - Susan",
+            en: "Susan is my best friends. She is tall and has a long black (1)______. She lives in an apartment. Her apartment has a pool but she rarely (2)_______ to the swimming pool. Her favorite subject (3)_______ IT, she really likes using computers, she always goes to the IT club every 5.30 p.m. on Friday. She is very (4)_______. She always helps people when they need. Susan and I have the festival (5)_______ school next week. It starts at 10 a.m. and ends at 9 p.m. We (6)_______ and can't wait to go to the festival.",
+            vi: "Susan là bạn thân nhất của tôi. Cô ấy cao và có mái (1) tóc đen dài. Cô ấy sống trong một căn hộ. Căn hộ của cô ấy có một hồ bơi nhưng cô ấy hiếm khi (2) đi đến hồ bơi. Môn học yêu thích của cô ấy (3) là Công nghệ thông tin (IT), cô ấy rất thích sử dụng máy tính, cô ấy luôn đến câu lạc bộ IT vào lúc 5:30 chiều thứ Sáu hàng tuần. Cô ấy rất (4) hay giúp đỡ người khác. Cô ấy luôn giúp đỡ mọi người khi họ cần. Susan và tôi có một lễ hội (5) ở trường vào tuần tới. Lễ hội bắt đầu lúc 10 giờ sáng và kết thúc lúc 9 giờ tối. Chúng tôi (6) rất hào hứng và không thể chờ đợi để đến lễ hội."
+        },
+        {
+            id: "ex17_2",
+            title: "Exercise 17 ❷ - Tony",
+            en: "Tony is my best friend. He is a physics teacher. He's (1)_____ art school in Scotland. Every morning he gets up at 6 o'clock, (2)______ breakfast and a glass of milk. Then he leaves for work. The school is far from his home, so he can't (3)_______ there. He must go by bus. He has lunch at a (4)______ nearby. In the afternoon he works until 5 o’clock and then he goes home. He doesn't work (5)______ Sundays. He goes to the cinema or museum. He is married and he (6)_______ a son. He loves his family. They are very happy.",
+            vi: "Tony là bạn thân nhất của tôi. Anh ấy là một giáo viên vật lý. Anh ấy đang (1) giảng dạy tại một trường nghệ thuật ở Scotland. Mỗi sáng anh ấy thức dậy lúc 6 giờ, (2) ăn sáng và uống một ly sữa. Sau đó anh ấy đi làm. Trường học cách xa nhà anh ấy, vì vậy anh ấy không thể (3) đi bộ đến đó. Anh ấy phải đi bằng xe buýt. Anh ấy ăn trưa tại một (4) nhà hàng gần đó. Vào buổi chiều, anh ấy làm việc đến 5 giờ rồi về nhà. Anh ấy không làm việc vào (5) các ngày Chủ nhật. Anh ấy đi xem phim hoặc thăm bảo tàng. Anh ấy đã kết hôn và (6) có một cậu con trai. Anh ấy yêu gia đình mình. Họ rất hạnh phúc."
+        },
+        {
+            id: "ex18_1",
+            title: "Exercise 18 ❶ - Letter to Grandma",
+            en: "Dear Grandma,\nI’m writing to you from the summer camp in Brisbane, I’m here with all of my friends from school. The camp is very nice and the weather is fine, too. We can take part in many activities such as going fishing, sailing, playing volleyball on the beach, visiting a museum in the city centre or having parties at the camp.\nI’m sharing a room with two friends: Hana and Mi has short curly dark hair and big round eyes. She is very kind and friendly. She’s willing to help others in the camp.\nWe’re having a great time here! Can you send my regards to Grandpa?\nWrite to me soon.\nWith love,\nTina",
+            vi: "Bà kính yêu,\nCháu đang viết thư cho bà từ trại hè ở Brisbane, cháu ở đây cùng với tất cả bạn bè ở trường. Trại hè rất đẹp và thời tiết cũng rất tốt. Chúng cháu có thể tham gia nhiều hoạt động như câu cá, chèo thuyền, chơi bóng chuyền trên bãi biển, thăm bảo tàng ở trung tâm thành phố hoặc tổ chức các bữa tiệc tại trại.\nCháu đang ở chung phòng với hai người bạn: Hana và Mi. Bạn ấy có mái tóc đen xoăn ngắn và đôi mắt to tròn. Bạn ấy rất tốt bụng và thân thiện. Bạn ấy luôn sẵn sàng giúp đỡ người khác trong trại.\nChúng cháu đang có một khoảng thời gian tuyệt vời ở đây! Bà có thể gửi lời hỏi thăm của cháu đến ông được không ạ?\nHãy viết thư lại cho cháu sớm nhé.\nCháu yêu của bà,\nTina"
+        },
+        {
+            id: "ex18_2",
+            title: "Exercise 18 ❷ - Julie & Janet",
+            en: "I’m Julie and my best friend is Janet. We’re 12 years old and we’re in the same class. Both of us are tall and slim. I’m a bit quiet and shy, and Janet is kind and friendly. We like to spend our free time together. At break time, we sometimes play skipping or we just sit and chat. We live in the same building, so we always walk home together and talk about our homework. Janet is very helpful to me. When I’m doing my homework and I don’t understand a question, I often call her for help. At weekends, Janet usually wants to go skating in the park or go to the cinema, but I like staying at home and reading comic books. However, we often plan our day together.",
+            vi: "Tôi là Julie và bạn thân nhất của tôi là Janet. Chúng tôi 12 tuổi và học cùng lớp. Cả hai chúng tôi đều cao và mảnh khảnh. Tôi hơi trầm tính và nhút nhát, còn Janet thì tốt bụng và thân thiện. Chúng tôi thích dành thời gian rảnh rỗi cùng nhau. Vào giờ ra chơi, thỉnh thoảng chúng tôi chơi nhảy dây hoặc chỉ ngồi tán gẫu. Chúng tôi sống trong cùng một tòa nhà, vì vậy chúng tôi luôn đi bộ về nhà cùng nhau và bàn về bài tập về nhà. Janet rất hay giúp đỡ tôi. Khi tôi làm bài tập và không hiểu câu hỏi nào, tôi thường gọi cho bạn ấy để nhờ giúp đỡ. Cuối tuần, Janet thường muốn đi trượt patin trong công viên hoặc đi xem phim, nhưng tôi lại thích ở nhà và đọc truyện tranh. Tuy nhiên, chúng tôi vẫn thường lên kế hoạch cho ngày của mình cùng nhau."
+        },
+        {
+            id: "ex18_3",
+            title: "Exercise 18 ❸ - Nga & Lan",
+            en: "My name is Nga and my best friend is Lan. She is my classmate. We are both in grade 6 at Long Hoa Secondary School. Lan lives next to my house. Everyday, my father takes us to school on his motorbike, and we come home on foot in the evening. She is an intelligent girl. Her favourite subject is Math, and she is really good at it. Mine is English. We usually help each other with our homework. Whenever I am sad, Lan always tells me stories to make me happy. I feel really lucky to have a best friend like Lan.",
+            vi: "Tên tôi là Nga và bạn thân nhất của tôi là Lan. Bạn ấy là bạn cùng lớp của tôi. Cả hai chúng tôi đều học lớp 6 tại trường THCS Long Hòa. Lan sống cạnh nhà tôi. Mỗi ngày, bố tôi chở chúng tôi đến trường bằng xe máy, và chúng tôi đi bộ về nhà vào buổi chiều. Bạn ấy là một cô gái thông minh. Môn học yêu thích của bạn ấy là Toán, và bạn ấy thực sự rất giỏi môn này. Môn yêu thích của tôi là Tiếng Anh. Chúng tôi thường giúp đỡ nhau làm bài tập về nhà. Mỗi khi tôi buồn, Lan luôn kể những câu chuyện để làm tôi vui. Tôi cảm thấy thực sự may mắn khi có một người bạn thân như Lan."
+        },
+        {
+            id: "ex19",
+            title: "Exercise 19 - Mike",
+            en: "Mike is my best friend. He is tall and sporty because he plays sports every day. He has short dark hair and big eyes. There is always a bright smile on his face. At school, he studies very hard. Maths is his favourite subject. He is an active person when he joins most sport competitions in the school as well as in the city. He also plays volleyball very well. At home, Mark is a good son because he obeys his parents and spends time helping them with the housework.",
+            vi: "Mike là bạn thân nhất của tôi. Cậu ấy cao và có dáng thể thao vì cậu ấy chơi thể thao mỗi ngày. Cậu ấy có mái tóc đen ngắn và đôi mắt to. Trên khuôn mặt cậu ấy luôn nở một nụ cười rạng rỡ. Ở trường, cậu ấy học rất chăm chỉ. Toán học là môn yêu thích của cậu ấy. Cậu ấy là một người năng động khi tham gia hầu hết các cuộc thi thể thao ở trường cũng như trong thành phố. Cậu ấy cũng chơi bóng chuyền rất giỏi. Ở nhà, Mike (Mark) là một người con ngoan vì cậu ấy vâng lời bố mẹ và dành thời gian giúp đỡ bố mẹ làm việc nhà."
+        },
+        {
+            id: "ex20_1",
+            title: "Exercise 20 ❶ - Minh",
+            en: "Hi! Nice to meet you! My name is Minh. (1)_____. I like Maths, English and history. My teachers are very kind and caring. I have many friends (2)_____. I love my school a lot. My family lives in Ha Noi. I have a younger brother. He is 7 years old. (3)_____. He has black hair and big brown eyes. At the weekend, (4)_____. Sometimes, I visit my grandmother. She lives in the countryside. She is 63 years old with long white hair. She is really loving and caring. I often tell her about my friends.",
+            vi: "Xin chào! Rất vui được gặp bạn! Tên tôi là Minh. (1)_____. Tôi thích môn Toán, Tiếng Anh và Lịch sử. Các thầy cô giáo của tôi rất tốt bụng và chu đáo. Tôi có rất nhiều bạn bè (2)_____. Tôi rất yêu trường học của mình. Gia đình tôi sống ở Hà Nội. Tôi có một em trai. Em ấy 7 tuổi. (3)_____. Em ấy có mái tóc đen và đôi mắt nâu to tròn. Vào cuối tuần, (4)_____. Thỉnh thoảng, tôi đến thăm bà ngoại. Bà sống ở vùng quê. Bà năm nay 63 tuổi với mái tóc trắng dài. Bà thực sự rất yêu thương và chu đáo. Tôi thường kể cho bà nghe về những người bạn của mình."
+        },
+        {
+            id: "ex20_2",
+            title: "Exercise 20 ❷ - Nhi",
+            en: "My best friend’s name is Nhi. We are studying in the same class. She is my good friend and always helps me. (1)_____ I like her very much. She lives near my house (2)_____. On Sundays she comes to my house. We both like eating ice – cream, drawing (3)_____. Nhi is an active girl and never feels sad. She often tells me her interesting jokes. She has a round face with long black hair. At the moment, (4)_____. I miss her a lot.",
+            vi: "Bạn thân nhất của tôi tên là Nhi. Chúng tôi đang học cùng lớp. Bạn ấy là người bạn tốt của tôi và luôn giúp đỡ tôi. (1)_____ Tôi rất thích bạn ấy. Bạn ấy sống gần nhà tôi (2)_____. Vào các ngày Chủ nhật, bạn ấy đến nhà tôi. Cả hai chúng tôi đều thích ăn kem, vẽ tranh (3)_____. Nhi là một cô gái năng động và không bao giờ cảm thấy buồn bã. Bạn ấy thường kể cho tôi nghe những câu chuyện cười thú vị của mình. Bạn ấy có khuôn mặt tròn với mái tóc đen dài. Ngay lúc này, (4)_____. Tôi rất nhớ bạn ấy."
+        }
+    ],
+    words: [
+        { w: "Personality", t: "n", m: "Tính cách, nhân cách" },
+        { w: "Announcement", t: "n", m: "Bản thông báo" },
+        { w: "Advertisement", t: "n", m: "Quảng cáo" },
+        { w: "Helpful", t: "adj", m: "Hay giúp đỡ, hữu ích" },
+        { w: "Apartment", t: "n", m: "Căn hộ chung cư" },
+        { w: "Rarely", t: "adv", m: "Hiếm khi" },
+        { w: "Regards", t: "n", m: "Lời hỏi thăm, lời chúc" },
+        { w: "Intelligent", t: "adj", m: "Thông minh" },
+        { w: "Competition", t: "n", m: "Cuộc thi, sự cạnh tranh" },
+        { w: "Obeys", t: "v", m: "Vâng lời, tuân theo" },
+        { w: "Countryside", t: "n", m: "Nông thôn, vùng quê" },
+        { w: "Active", t: "adj", m: "Năng động, lanh lợi" }
+    ],
+    questions: [
+        // EX 16.1
+        { id: 1, p: "ex16_1", q: "Do you want (1)_____ what kind of friend you are?", o: ["A. to know", "B. to knowing", "C. knowing", "D. know"], a: 0, 
+          ex: ["1. Phân tích: A. to know (nhận biết), B. to knowing (sai ngữ pháp), C. knowing (V-ing), D. know (V nguyên thể)", 
+               "2. Dịch: Bạn có muốn biết mình là kiểu người bạn như thế nào không?", 
+               "3. Tại sao chọn A: Cấu trúc ngữ pháp cơ bản: 'want + to-V' (muốn làm gì đó). Nên sau want chọn 'to know'.", 
+               "4. Tại sao sai: Các phương án B, C, D sai ngữ pháp của động từ 'want'."] },
+        { id: 2, p: "ex16_1", q: "It’s fun, easy, and only (2)_____ a few minutes.", o: ["A. gives", "B. takes", "C. builds", "D. sees"], a: 1, 
+          ex: ["1. Phân tích: A. gives (cho), B. takes (mất thời gian), C. builds (xây), D. sees (nhìn)", 
+               "2. Dịch: Nó rất vui, dễ và chỉ mất một vài phút.", 
+               "3. Tại sao chọn B: Cấu trúc 'It takes + time' nghĩa là mất bao nhiêu thời gian để làm việc gì.", 
+               "4. Tại sao sai: Các động từ khác không kết hợp với thời gian (a few minutes) mang nghĩa tiêu tốn thời gian."] },
+        { id: 3, p: "ex16_1", q: "(3)_____ the end, you will learn more about...", o: ["A. With", "B. At", "C. For", "D. To"], a: 1, 
+          ex: ["1. Phân tích: Các giới từ chỉ vị trí/thời gian.", 
+               "2. Dịch: Vào cuối bài, bạn sẽ hiểu thêm về...", 
+               "3. Tại sao chọn B: Cụm từ cố định 'At the end' nghĩa là vào thời điểm cuối cùng của một sự việc.", 
+               "4. Tại sao sai: In the end (cuối cùng thì), còn lại With, For, To the end không đúng cụm từ thành ngữ này."] },
+        { id: 4, p: "ex16_1", q: "...learn more about (4)_____ friendship style", o: ["A. her", "B. its", "C. your", "D. his"], a: 2, 
+          ex: ["1. Phân tích: Các tính từ sở hữu: A. của cô ấy, B. của nó, C. của bạn, D. của anh ấy", 
+               "2. Dịch: Bạn sẽ hiểu thêm về phong cách tình bạn của bạn.", 
+               "3. Tại sao chọn C: Đoạn văn đang xưng hô trực tiếp với người đọc 'you' (you will learn), nên tính từ sở hữu tương ứng là 'your'.", 
+               "4. Tại sao sai: Các đại từ her/his/its không khớp với chủ ngữ 'you' trong câu giao tiếp trực tiếp."] },
+
+        // EX 16.2
+        { id: 5, p: "ex16_2", q: "I have many good friends (1)____ school.", o: ["A. at", "B. on", "C. in", "D. to"], a: 0, 
+          ex: ["1. Phân tích: Giới từ chỉ địa điểm.", 
+               "2. Dịch: Tôi có nhiều người bạn tốt ở trường.", 
+               "3. Tại sao chọn A: Cụm từ chỉ địa điểm học tập cố định 'at school' (tại trường học).", 
+               "4. Tại sao sai: on (trên bề mặt), in (trong không gian kín), to (chỉ hướng di chuyển) không đúng cấu trúc mô tả nơi chốn này."] },
+        { id: 6, p: "ex16_2", q: "They are kind, funny, and (2)_____.", o: ["A. straight", "B. wavy", "C. helpful", "D. boring"], a: 2, 
+          ex: ["1. Phân tích: A. straight (thẳng), B. wavy (gợn sóng), C. helpful (hay giúp đỡ), D. boring (nhàm chán)", 
+               "2. Dịch: Họ tốt bụng, vui tính và hay giúp đỡ người khác.", 
+               "3. Tại sao chọn C: Cần một tính từ chỉ tính cách tích cực đồng điệu với 'kind' và 'funny'. 'Helpful' hoàn toàn phù hợp.", 
+               "4. Tại sao sai: A, B dùng để tả tóc. D mang nghĩa tiêu cực không phù hợp với việc ca ngợi bạn bè."] },
+        { id: 7, p: "ex16_2", q: "He is friendly and always (3)______ me with homework.", o: ["A. will help", "B. helped", "C. helps", "D. is helping"], a: 2, 
+          ex: ["1. Phân tích: Các thì của động từ help.", 
+               "2. Dịch: Cậu ấy rất thân thiện và luôn giúp tôi làm bài tập về nhà.", 
+               "3. Tại sao chọn C: Trạng từ tần suất 'always' + chủ ngữ số ít 'He' -> dùng thì Hiện tại đơn, động từ thêm 's' (helps).", 
+               "4. Tại sao sai: A (tương lai), B (quá khứ), D (hiện tại tiếp diễn) không phù hợp mô tả một thói quen thường xuyên ở hiện tại."] },
+        { id: 8, p: "ex16_2", q: "Let’s always be good friends and (4)_____ care of one another!", o: ["A. take", "B. look", "C. make", "D. stay"], a: 0, 
+          ex: ["1. Phân tích: Động từ đi kèm với 'care of'.", 
+               "2. Dịch: Hãy luôn là bạn tốt và chăm sóc lẫn nhau nhé!", 
+               "3. Tại sao chọn A: Thành ngữ cố định (Collocation) 'take care of' mang nghĩa là chăm sóc, quan tâm ai đó.", 
+               "4. Tại sao sai: Không có các cụm look care, make care, hay stay care trong tiếng Anh chuẩn."] },
+
+        // EX 16.3
+        { id: 9, p: "ex16_3", q: "Do you have (1)______ friends? I do!", o: ["A. talkative", "B. amazing", "C. sensitive", "D. serious"], a: 1, 
+          ex: ["1. Phân tích: A. talkative (nói nhiều), B. amazing (tuyệt vời), C. sensitive (nhạy cảm), D. serious (nghiêm túc)", 
+               "2. Dịch: Bạn có những người bạn tuyệt vời không? Tôi có đấy!", 
+               "3. Tại sao chọn B: Đoạn văn mang giọng điệu hào hứng ca ngợi bạn bè ('My friends are always there for me'), tính từ 'amazing' là phù hợp nhất.", 
+               "4. Tại sao sai: Các tính từ khác không mang nghĩa ca ngợi mạnh mẽ phù hợp với ngữ cảnh quảng cáo tích cực này."] },
+        { id: 10, p: "ex16_3", q: "They help me when I’m sad and cheer me (2)_____.", o: ["A. down", "B. to", "C. up", "D. for"], a: 2, 
+          ex: ["1. Phân tích: Cụm động từ (Phrasal verb) với 'cheer'.", 
+               "2. Dịch: Họ giúp tôi khi buồn và cổ vũ tôi vui lên.", 
+               "3. Tại sao chọn C: Cụm động từ 'cheer someone up' có nghĩa là làm cho ai đó vui vẻ, phấn chấn lên.", 
+               "4. Tại sao sai: Cheer down, cheer to, cheer for không mang ý nghĩa động viên tinh thần trong hoàn cảnh buồn bã."] },
+        { id: 11, p: "ex16_3", q: "On Sundays, we (3)_____ bikes and eat ice cream.", o: ["A. do", "B. ride", "C. raise", "D. drive"], a: 1, 
+          ex: ["1. Phân tích: Động từ kết hợp với 'bikes' (xe đạp).", 
+               "2. Dịch: Vào Chủ nhật, chúng tôi đạp xe và ăn kem.", 
+               "3. Tại sao chọn B: Động từ 'ride' luôn đi cùng phương tiện hai bánh như xe đạp, xe máy (ride a bike/motorbike).", 
+               "4. Tại sao sai: do (làm), raise (nuôi/nâng), drive (lái xe 4 bánh trở lên) sai sự kết hợp từ."] },
+        { id: 12, p: "ex16_3", q: "Let’s (4)______ friendship every day!", o: ["A. celebrated", "B. to celebrate", "C. celebrate", "D. celebrating"], a: 2, 
+          ex: ["1. Phân tích: Dạng thức của động từ 'celebrate' (kỷ niệm, tôn vinh).", 
+               "2. Dịch: Hãy cùng tôn vinh tình bạn mỗi ngày nhé!", 
+               "3. Tại sao chọn C: Cấu trúc đưa ra lời đề nghị 'Let's + V (nguyên thể)' (Hãy cùng làm gì đó).", 
+               "4. Tại sao sai: A (quá khứ), B (to-V), D (V-ing) đều sai nguyên tắc cấu trúc ngữ pháp sau Let's."] },
+
+        // EX 17.1
+        { id: 13, p: "ex17_1", q: "She is tall and has a long black (1)______.", o: ["A. nose", "B. hair", "C. eye", "D. arm"], a: 1, 
+          ex: ["1. Phân tích: A. nose (mũi), B. hair (tóc), C. eye (mắt), D. arm (cánh tay)", 
+               "2. Dịch: Cô ấy cao và có mái tóc đen dài.", 
+               "3. Tại sao chọn B: Cụm tính từ 'long black' (dài, đen) dùng miêu tả bộ phận cơ thể hợp lý nhất là mái tóc 'hair'.", 
+               "4. Tại sao sai: Không ai miêu tả mũi, mắt hay cánh tay là 'đen và dài thượt' trong ngữ cảnh miêu tả con người thông thường."] },
+        { id: 14, p: "ex17_1", q: "Her apartment has a pool but she rarely (2)_______ to the swimming pool.", o: ["A. have", "B. has", "C. go", "D. goes"], a: 3, 
+          ex: ["1. Phân tích: Chọn động từ chia theo chủ ngữ 'she'.", 
+               "2. Dịch: Căn hộ có hồ bơi nhưng cô ấy hiếm khi đi đến đó.", 
+               "3. Tại sao chọn D: Chủ ngữ 'she' (ngôi thứ 3 số ít), trạng từ 'rarely' chỉ thói quen hiện tại, động từ 'go' thêm 'es' thành 'goes'.", 
+               "4. Tại sao sai: A, B (sở hữu) không đi kèm giới từ 'to'. C (go) chưa chia số ít."] },
+        { id: 15, p: "ex17_1", q: "Her favorite subject (3)_______ IT", o: ["A. is", "B. am", "C. are", "D. was"], a: 0, 
+          ex: ["1. Phân tích: Động từ to be.", 
+               "2. Dịch: Môn học yêu thích của cô ấy là Công nghệ thông tin.", 
+               "3. Tại sao chọn A: Chủ ngữ 'Her favorite subject' là danh từ số ít chỉ sự thật ở hiện tại nên dùng tobe 'is'.", 
+               "4. Tại sao sai: am đi với I, are đi với số nhiều, was là thì quá khứ không hợp ngữ cảnh hiện tại."] },
+        { id: 16, p: "ex17_1", q: "She is very (4)_______. She always helps people when they need.", o: ["A. kind", "B. funny", "C. helpful", "D. selfish"], a: 2, 
+          ex: ["1. Phân tích: A. kind (tốt bụng), B. funny (hài hước), C. helpful (hay giúp đỡ), D. selfish (ích kỷ)", 
+               "2. Dịch: Cô ấy rất hay giúp đỡ. Cô ấy luôn giúp mọi người khi họ cần.", 
+               "3. Tại sao chọn C: Câu phía sau giải thích trực tiếp hành động 'always helps people', nên tính từ mô tả sát nhất là 'helpful'.", 
+               "4. Tại sao sai: kind đúng một phần nhưng không sát nghĩa bằng helpful. funny và selfish hoàn toàn sai ngữ cảnh."] },
+        { id: 17, p: "ex17_1", q: "Susan and I have the festival (5)_______ school next week.", o: ["A. in", "B. at", "C. on", "D. by"], a: 1, 
+          ex: ["1. Phân tích: Giới từ chỉ địa điểm.", 
+               "2. Dịch: Susan và tôi có lễ hội ở trường vào tuần tới.", 
+               "3. Tại sao chọn B: Để chỉ một sự kiện diễn ra tại địa điểm trường học, ta dùng cụm từ cố định 'at school'.", 
+               "4. Tại sao sai: in, on, by kết hợp với school không tạo nghĩa chỉ địa điểm tổ chức sự kiện chung chung hợp lý."] },
+        { id: 18, p: "ex17_1", q: "We (6)_______ and can't wait to go to the festival.", o: ["A. is exciting", "B. are exciting", "C. is excited", "D. are excited"], a: 3, 
+          ex: ["1. Phân tích: Tính từ đuôi -ing/-ed và động từ to be.", 
+               "2. Dịch: Chúng tôi rất hào hứng và không thể chờ đợi thêm để đến lễ hội.", 
+               "3. Tại sao chọn D: Chủ ngữ 'We' số nhiều dùng 'are'. Tính từ miêu tả cảm xúc con người phải dùng đuôi -ed ('excited').", 
+               "4. Tại sao sai: A, C sai tobe. B sai đuôi -ing (dùng tả tính chất sự vật)."] },
+
+        // EX 17.2
+        { id: 19, p: "ex17_2", q: "He's (1)_____ art school in Scotland.", o: ["A. teach", "B. teaches", "C. teaching", "D. teacher"], a: 2, 
+          ex: ["1. Phân tích: Dạng động từ sau to be 's' (is).", 
+               "2. Dịch: Anh ấy đang giảng dạy tại trường nghệ thuật ở Scotland.", 
+               "3. Tại sao chọn C: Cấu trúc hiện tại tiếp diễn (He is + V-ing) diễn tả công việc anh ấy đang làm lúc này -> 'teaching'.", 
+               "4. Tại sao sai: teach/teaches sai ngữ pháp sau to be. 'teacher' là danh từ không tạo thành cụm nghĩa hành động."] },
+        { id: 20, p: "ex17_2", q: "Every morning he gets up at 6 o'clock, (2)______ breakfast...", o: ["A. have", "B. has", "C. do", "D. play"], a: 1, 
+          ex: ["1. Phân tích: Động từ đi với breakfast.", 
+               "2. Dịch: Mỗi sáng anh ấy dậy lúc 6h, ăn sáng và uống sữa.", 
+               "3. Tại sao chọn B: Cụm từ 'have breakfast' (ăn sáng). Do chủ ngữ 'he' số ít nên động từ chuyển thành 'has'.", 
+               "4. Tại sao sai: have chưa chia số ít. do/play không kết hợp với danh từ bữa ăn."] },
+        { id: 21, p: "ex17_2", q: "The school is far from his home, so he can't (3)_______ there.", o: ["A. walk", "B. go on foot", "C. ride a bike", "D. fly"], a: 0, 
+          ex: ["1. Phân tích: Động từ chỉ cách thức di chuyển.", 
+               "2. Dịch: Trường xa nhà nên anh ấy không thể đi bộ tới đó.", 
+               "3. Tại sao chọn A: Vế sau 'He must go by bus' (Phải đi xe buýt) giải thích lý do không thể tự đi bộ. Dùng động từ ngắn gọn 'walk'.", 
+               "4. Tại sao sai: 'go on foot' cũng là đi bộ nhưng sau 'can't' ưu tiên một động từ gốc trực tiếp. C, D sai logic thực tế."] },
+        { id: 22, p: "ex17_2", q: "He has lunch at a (4)______ nearby.", o: ["A. park", "B. restaurant", "C. museum", "D. bank"], a: 1, 
+          ex: ["1. Phân tích: Các danh từ chỉ địa điểm công cộng.", 
+               "2. Dịch: Anh ấy ăn trưa tại một nhà hàng gần đó.", 
+               "3. Tại sao chọn B: Hành động 'has lunch' (ăn trưa) tất nhiên diễn ra phù hợp nhất ở 'restaurant' (nhà hàng).", 
+               "4. Tại sao sai: Công viên, bảo tàng, ngân hàng không phải cơ sở cung cấp dịch vụ ăn uống."] },
+        { id: 23, p: "ex17_2", q: "He doesn't work (5)______ Sundays.", o: ["A. at", "B. for", "C. in", "D. on"], a: 3, 
+          ex: ["1. Phân tích: Giới từ chỉ thời gian.", 
+               "2. Dịch: Anh ấy không làm việc vào các ngày Chủ nhật.", 
+               "3. Tại sao chọn D: Quy tắc ngữ pháp cơ bản: Đứng trước các thứ trong tuần (Monday, Sunday...) luôn dùng giới từ 'on'.", 
+               "4. Tại sao sai: at (dùng cho giờ), in (dùng cho tháng/năm), for (dùng cho khoảng thời gian)."] },
+        { id: 24, p: "ex17_2", q: "He is married and he (6)_______ a son.", o: ["A. have", "B. has", "C. is", "D. wear"], a: 1, 
+          ex: ["1. Phân tích: Động từ chỉ sự sở hữu.", 
+               "2. Dịch: Anh ấy đã kết hôn và anh ấy có một cậu con trai.", 
+               "3. Tại sao chọn B: Diễn tả quan hệ máu mủ/sở hữu dùng 'have/has'. Chủ ngữ 'he' số ít nên chọn 'has'.", 
+               "4. Tại sao sai: have chưa chia số ít. is tạo câu sai nghĩa (anh ấy là con trai). wear nghĩa là mặc quần áo."] },
+
+        // EX 18.1
+        { id: 25, p: "ex18_1", q: "Where is Tina writing from?", o: ["A. Her home", "B. A school trip", "C. A summer camp in Brisbane", "D. A museum in the city center"], a: 2, 
+          ex: ["1. Phân tích: Câu hỏi tìm thông tin địa điểm người viết thư.", 
+               "2. Dịch: Tina đang viết thư từ đâu?", 
+               "3. Tại sao chọn C: Dẫn chứng ngay câu đầu tiên: 'I’m writing to you from the summer camp in Brisbane'.", 
+               "4. Tại sao sai: Các địa điểm khác không phải là nơi Tina hiện đang ở để viết bức thư này."] },
+        { id: 26, p: "ex18_1", q: "The word \"fine\" in line 3 is closest in meaning to __________.", o: ["A. bad", "B. excellent", "C. cloudy", "D. rainy"], a: 1, 
+          ex: ["1. Phân tích: Tìm từ đồng nghĩa với 'fine' (tốt, đẹp).", 
+               "2. Dịch: Thời tiết cũng rất tốt (fine).", 
+               "3. Tại sao chọn B: Từ 'fine' miêu tả thời tiết mang nghĩa tích cực, đẹp trời -> Đồng nghĩa với 'excellent' (tuyệt vời).", 
+               "4. Tại sao sai: bad (tệ), cloudy (âm u), rainy (mưa) đều mang sắc thái thời tiết xấu."] },
+        { id: 27, p: "ex18_1", q: "According to the passage, which of the following sentences is TRUE?", o: ["A. Tina is at the camp alone.", "B. The weather at the camp is bad.", "C. Tina is sharing a room with one friend.", "D. Hana is kind and friendly."], a: 3, 
+          ex: ["1. Phân tích: Tìm câu phát biểu đúng theo bài đọc.", 
+               "2. Dịch: Hana thì rất tốt bụng và thân thiện.", 
+               "3. Tại sao chọn D: Dẫn chứng ở đoạn 2 mô tả Hana: 'She is very kind and friendly.'", 
+               "4. Tại sao sai: A sai vì đi cùng bạn bè. B sai vì thời tiết tốt. C sai vì ở chung với 2 người bạn (Hana và Mi)."] },
+        { id: 28, p: "ex18_1", q: "Which activity is NOT mentioned as something they can do at the camp?", o: ["A. Going fishing", "B. Playing football", "C. Visiting a museum", "D. Having parties"], a: 1, 
+          ex: ["1. Phân tích: Tìm hoạt động KHÔNG CÓ trong danh sách.", 
+               "2. Dịch: Hoạt động nào KHÔNG được nhắc đến?", 
+               "3. Tại sao chọn B: Bài liệt kê câu cá, chèo thuyền, bóng chuyền, thăm bảo tàng, tiệc tùng nhưng KHÔNG nhắc tới 'Playing football' (đá bóng).", 
+               "4. Tại sao sai: Các hoạt động A, C, D đều xuất hiện rõ ràng trong bài."] },
+        { id: 29, p: "ex18_1", q: "What does Tina ask her Grandma to do at the end of the letter?", o: ["A. Write back to her soon.", "B. Send her more money.", "C. Come visit the camp.", "D. Tell Grandpa she said hello."], a: 3, 
+          ex: ["1. Phân tích: Ý nghĩa câu 'send my regards to Grandpa'.", 
+               "2. Dịch: Tina nhờ bà làm gì ở cuối thư?", 
+               "3. Tại sao chọn D: Cụm từ 'send my regards to...' có nghĩa là gửi lời hỏi thăm/chào hỏi tới ai đó. Tương ứng đáp án D.", 
+               "4. Tại sao sai: A là lời mong mỏi tự thân không phải nhờ vả hành động. B, C sai sự thật trong bài."] },
+
+        // EX 18.2
+        { id: 30, p: "ex18_2", q: "What is the main topic of the passage?", o: ["A. Julie's best friend", "B. Janet's favorite activities", "C. Julie's hobbies", "D. School life"], a: 0, 
+          ex: ["1. Phân tích: Tìm chủ đề bao quát của đoạn văn.", 
+               "2. Dịch: Chủ đề chính của đoạn văn là gì?", 
+               "3. Tại sao chọn A: Ngay câu đầu tiên 'my best friend is Janet' và toàn bộ phần sau tập trung mô tả tính cách, sở thích và sự giúp đỡ của Janet dành cho Julie.", 
+               "4. Tại sao sai: B, C, D chỉ là các chi tiết nhỏ lẻ, không bao trùm toàn bộ ý nghĩa bài viết."] },
+        { id: 31, p: "ex18_2", q: "Which of the following is NOT true according to the passage?", o: ["A. Julie and Janet are the same age.", "B. Julie and Janet are in different classes.", "C. Janet is kind and friendly.", "D. They live in the same building."], a: 1, 
+          ex: ["1. Phân tích: Tìm câu thông tin bị sai so với bài đọc.", 
+               "2. Dịch: Câu nào dưới đây KHÔNG đúng?", 
+               "3. Tại sao chọn B: Dẫn chứng trong bài nói 'we’re in the same class' (chúng tôi học cùng lớp). Do đó câu nói học khác lớp là sai.", 
+               "4. Tại sao sai: A, C, D đều là các thông tin chính xác được đề cập trong bài."] },
+        { id: 32, p: "ex18_2", q: "What do Julie and Janet usually do at break time?", o: ["A. They play games and read comic books.", "B. They go skating or to the cinema.", "C. They sometimes play skipping or just sit and chat.", "D. They talk about their homework."], a: 2, 
+          ex: ["1. Phân tích: Hoạt động vào giờ ra chơi (break time).", 
+               "2. Dịch: Họ thường làm gì vào giờ ra chơi?", 
+               "3. Tại sao chọn C: Dẫn chứng nguyên văn: 'At break time, we sometimes play skipping or we just sit and chat.'", 
+               "4. Tại sao sai: Các hành động A, B, D diễn ra ở thời điểm khác (cuối tuần, lúc đi bộ về nhà)."] },
+        { id: 33, p: "ex18_2", q: "The word \"her\" in line 6 refers to _______.", o: ["A. Julie", "B. Janet", "C. homework", "D. question"], a: 1, 
+          ex: ["1. Phân tích: Đại từ thay thế cho danh từ đứng trước.", 
+               "2. Dịch: Từ 'her' chỉ ai?", 
+               "3. Tại sao chọn B: Câu trước nói 'Janet is very helpful'. Câu sau 'I often call her for help' -> Tôi gọi cho Janet để nhờ giúp đỡ. 'Her' chính là Janet.", 
+               "4. Tại sao sai: Julie là người gọi điện. Homework và question là sự vật không dùng đại từ 'her'."] },
+        { id: 34, p: "ex18_2", q: "What does Janet usually want to do at weekends?", o: ["A. Stay at home and read comic books.", "B. Call Julie for help with homework.", "C. Go skating in the park or go to the cinema.", "D. Talk about school."], a: 2, 
+          ex: ["1. Phân tích: Mong muốn của Janet vào cuối tuần.", 
+               "2. Dịch: Janet muốn làm gì vào cuối tuần?", 
+               "3. Tại sao chọn C: Dẫn chứng 'At weekends, Janet usually wants to go skating in the park or go to the cinema...'", 
+               "4. Tại sao sai: A là sở thích của Julie. B, D không được nhắc đến vào thời điểm cuối tuần."] },
+
+        // EX 18.3
+        { id: 35, p: "ex18_3", q: "How do they go to school?", o: ["A. by bus", "B. on foot", "C. by motorbike", "D. by bike"], a: 2, 
+          ex: ["1. Phân tích: Phương tiện đi đến trường.", 
+               "2. Dịch: Họ đi đến trường bằng cách nào?", 
+               "3. Tại sao chọn C: Dẫn chứng 'my father takes us to school on his motorbike' (bố chở đi bằng xe máy).", 
+               "4. Tại sao sai: 'on foot' là cách họ đi về nhà vào buổi chiều, dễ gây nhầm lẫn nếu đọc không kỹ."] },
+        { id: 36, p: "ex18_3", q: "What is Lan’s favourite subject?", o: ["A. English", "B. geography", "C. Math", "D. Literature"], a: 2, 
+          ex: ["1. Phân tích: Môn học yêu thích của Lan.", 
+               "2. Dịch: Môn yêu thích của Lan là gì?", 
+               "3. Tại sao chọn C: Dẫn chứng rõ ràng 'Her favourite subject is Math' (Lan học Toán rất giỏi).", 
+               "4. Tại sao sai: Tiếng Anh là môn yêu thích của Nga, không phải Lan."] },
+        { id: 37, p: "ex18_3", q: "What do they usually help each other?", o: ["A. do their homework", "B. do their housework", "C. do their shopping", "D. help their housework"], a: 0, 
+          ex: ["1. Phân tích: Việc họ giúp đỡ lẫn nhau.", 
+               "2. Dịch: Họ thường giúp nhau làm gì?", 
+               "3. Tại sao chọn A: Dẫn chứng 'We usually help each other with our homework' (giúp nhau làm bài tập về nhà).", 
+               "4. Tại sao sai: Việc nhà (housework) hay mua sắm (shopping) không có trong nội dung bài."] },
+        { id: 38, p: "ex18_3", q: "What does Lan do to make Nga happy?", o: ["A. sing a song", "B. tell stories", "C. buy presents", "D. go shopping"], a: 1, 
+          ex: ["1. Phân tích: Hành động an ủi của Lan.", 
+               "2. Dịch: Lan làm gì để Nga vui?", 
+               "3. Tại sao chọn B: Dẫn chứng 'Whenever I am sad, Lan always tells me stories to make me happy.' (kể chuyện).", 
+               "4. Tại sao sai: Ca hát, mua quà không xuất hiện trong bài đọc hiểu này."] },
+        { id: 39, p: "ex18_3", q: "What is NOT TRUE about the passage?", o: ["A. They are classmate", "B. They are neighbours", "C. Nga feels unlucky to have a friend like Lan", "D. Lan is an intelligent girl"], a: 2, 
+          ex: ["1. Phân tích: Tìm thông tin sai sự thật.", 
+               "2. Dịch: Điều gì KHÔNG ĐÚNG về bài đọc?", 
+               "3. Tại sao chọn C: Cuối bài Nga nói 'I feel really lucky...' (cảm thấy thật may mắn). Câu C nói 'unlucky' (không may mắn) là sai hoàn toàn.", 
+               "4. Tại sao sai: Các ý A, B, D đều được xác nhận là đúng trong bài."] },
+
+        // EX 19
+        { id: 40, p: "ex19", q: "Why is Mark tall and sporty?", o: ["A. Because he eats a lot.", "B. Because he plays sports every day.", "C. Because he sleeps early.", "D. Because he drinks milk."], a: 1, 
+          ex: ["1. Phân tích: Lý do Mark cao và mang dáng vẻ thể thao.", 
+               "2. Dịch: Tại sao Mark lại cao và thể thao?", 
+               "3. Tại sao chọn B: Dẫn chứng ngay câu thứ 2: 'He is tall and sporty because he plays sports every day.'", 
+               "4. Tại sao sai: Bài đọc không nhắc gì đến chế độ ăn uống, ngủ nghỉ của Mark."] },
+        { id: 41, p: "ex19", q: "What is there always on his face?", o: ["A. A bright smile", "B. Glasses", "C. A sad look", "D. A scar"], a: 0, 
+          ex: ["1. Phân tích: Đặc điểm nhận diện trên khuôn mặt.", 
+               "2. Dịch: Luôn có gì trên khuôn mặt cậu ấy?", 
+               "3. Tại sao chọn A: Dẫn chứng 'There is always a bright smile on his face.' (Một nụ cười rạng rỡ).", 
+               "4. Tại sao sai: Kính, vẻ mặt buồn, vết sẹo là những chi tiết không có trong bài."] },
+        { id: 42, p: "ex19", q: "What is his favourite subject?", o: ["A. English", "B. Maths", "C. Physics", "D. Art"], a: 1, 
+          ex: ["1. Phân tích: Môn học yêu thích.", 
+               "2. Dịch: Môn học yêu thích của cậu ấy là gì?", 
+               "3. Tại sao chọn B: Dẫn chứng 'Maths is his favourite subject.'", 
+               "4. Tại sao sai: Không có thông tin nào nhắc đến môn Tiếng Anh, Vật lý hay Mỹ thuật là môn yêu thích nhất."] },
+        { id: 43, p: "ex19", q: "How does he play volleyball?", o: ["A. Badly", "B. Very well", "C. Normally", "D. He doesn't play"], a: 1, 
+          ex: ["1. Phân tích: Mức độ chơi bóng chuyền.", 
+               "2. Dịch: Cậu ấy chơi bóng chuyền như thế nào?", 
+               "3. Tại sao chọn B: Dẫn chứng 'He also plays volleyball very well.' (chơi rất giỏi).", 
+               "4. Tại sao sai: Các mức độ tồi tệ (badly) hay bình thường (normally) sai với thực tế bài đọc."] },
+        { id: 44, p: "ex19", q: "What does he spend time doing at home?", o: ["A. Playing games", "B. Helping parents with housework", "C. Watching TV", "D. Sleeping"], a: 1, 
+          ex: ["1. Phân tích: Việc làm ở nhà của Mark.", 
+               "2. Dịch: Cậu ấy dành thời gian làm gì ở nhà?", 
+               "3. Tại sao chọn B: Dẫn chứng câu cuối cùng '...spends time helping them with the housework.'", 
+               "4. Tại sao sai: Bài đọc khẳng định Mark là con ngoan, giúp đỡ bố mẹ chứ không mải chơi game hay xem TV."] },
+
+        // EX 20.1
+        { id: 45, p: "ex20_1", q: "Choose the correct answer for blank (1):", o: ["A. we often play football and computer games", "B. I am 12 and a pupil at Dong Da Secondary School", "C. He is very active and funny", "D. and they are friendly"], a: 1, 
+          ex: ["1. Phân tích: Câu giới thiệu bản thân.", 
+               "2. Dịch: Điền vào chỗ trống 1.", 
+               "3. Tại sao chọn B: Sau khi giới thiệu tên 'My name is Minh', câu logic tiếp theo là giới thiệu tuổi và trường học: 'Tôi 12 tuổi và là học sinh...'", 
+               "4. Tại sao sai: Các câu khác dùng chủ ngữ 'we', 'he', 'they' hoàn toàn không khớp với mạch đang tự giới thiệu 'I' của Minh."] },
+        { id: 46, p: "ex20_1", q: "Choose the correct answer for blank (2):", o: ["A. we often play football and computer games", "B. I am 12 and a pupil at Dong Da Secondary School", "C. He is very active and funny", "D. and they are friendly"], a: 3, 
+          ex: ["1. Phân tích: Mệnh đề bổ nghĩa cho 'many friends'.", 
+               "2. Dịch: Điền vào chỗ trống 2.", 
+               "3. Tại sao chọn D: 'I have many friends... (và họ rất thân thiện)'. Từ 'they' thay thế cho 'friends' là hợp lý nhất.", 
+               "4. Tại sao sai: Không thể ghép câu miêu tả em trai (he) hay thói quen cuối tuần (we) vào giữa câu nói về tính cách bạn bè."] },
+        { id: 47, p: "ex20_1", q: "Choose the correct answer for blank (3):", o: ["A. we often play football and computer games", "B. I am 12 and a pupil at Dong Da Secondary School", "C. He is very active and funny", "D. and they are friendly"], a: 2, 
+          ex: ["1. Phân tích: Mệnh đề miêu tả em trai (a younger brother).", 
+               "2. Dịch: Điền vào chỗ trống 3.", 
+               "3. Tại sao chọn C: Câu trước nói 'He is 7 years old' (nói về em trai), câu tiếp theo mô tả tính cách 'He is very active and funny' là mạch lạc nhất.", 
+               "4. Tại sao sai: A (chúng tôi), B (Minh), D (bạn bè) không liên quan tới đoạn đang miêu tả riêng em trai."] },
+        { id: 48, p: "ex20_1", q: "Choose the correct answer for blank (4):", o: ["A. we often play football and computer games", "B. I am 12 and a pupil at Dong Da Secondary School", "C. He is very active and funny", "D. and they are friendly"], a: 0, 
+          ex: ["1. Phân tích: Hành động diễn ra vào cuối tuần.", 
+               "2. Dịch: Điền vào chỗ trống 4.", 
+               "3. Tại sao chọn A: 'At the weekend, (vào cuối tuần, chúng tôi thường chơi đá bóng...)'. Thói quen giải trí phù hợp hoàn toàn với trạng ngữ thời gian.", 
+               "4. Tại sao sai: Các câu giới thiệu tiểu sử không thể đặt sau trạng ngữ chỉ thời gian cuối tuần."] },
+
+        // EX 20.2
+        { id: 49, p: "ex20_2", q: "Choose the correct answer for blank (1):", o: ["A. Nhi is at an English camp in Da Nang", "B. and we often walk to school in the morning", "C. and writing stories in our free time", "D. She also understands me well"], a: 3, 
+          ex: ["1. Phân tích: Tính cách, phẩm chất của bạn thân.", 
+               "2. Dịch: Điền vào chỗ trống 1.", 
+               "3. Tại sao chọn D: Trước đó là 'always helps me' (luôn giúp tôi), sau đó tiếp tục khen ngợi 'She also understands me well' (cô ấy cũng rất hiểu tôi) tạo thành chuỗi ý nghĩa ca ngợi đồng nhất.", 
+               "4. Tại sao sai: Các câu mô tả trại hè, đi bộ, viết truyện làm ngắt mạch cảm xúc miêu tả sự thấu hiểu tình bạn."] },
+        { id: 50, p: "ex20_2", q: "Choose the correct answer for blank (2):", o: ["A. Nhi is at an English camp in Da Nang", "B. and we often walk to school in the morning", "C. and writing stories in our free time", "D. She also understands me well"], a: 1, 
+          ex: ["1. Phân tích: Hành động liên quan đến việc sống gần nhà nhau.", 
+               "2. Dịch: Điền vào chỗ trống 2.", 
+               "3. Tại sao chọn B: 'She lives near my house (Cô ấy sống gần nhà tôi... nên chúng tôi thường đi bộ đến trường cùng nhau)'. Hệ quả logic tuyệt vời.", 
+               "4. Tại sao sai: Sống gần nhà không liên quan trực tiếp đến việc viết truyện hay đi trại hè ở Đà Nẵng."] },
+        { id: 51, p: "ex20_2", q: "Choose the correct answer for blank (3):", o: ["A. Nhi is at an English camp in Da Nang", "B. and we often walk to school in the morning", "C. and writing stories in our free time", "D. She also understands me well"], a: 2, 
+          ex: ["1. Phân tích: Cấu trúc song hành liệt kê sở thích (V-ing).", 
+               "2. Dịch: Điền vào chỗ trống 3.", 
+               "3. Tại sao chọn C: 'like eating..., drawing... and writing stories...' Cấu trúc các động từ thêm -ing liệt kê song song tạo sự đồng nhất.", 
+               "4. Tại sao sai: Các lựa chọn khác làm sai hoàn toàn cấu trúc ngữ pháp liệt kê sở thích của câu."] },
+        { id: 52, p: "ex20_2", q: "Choose the correct answer for blank (4):", o: ["A. Nhi is at an English camp in Da Nang", "B. and we often walk to school in the morning", "C. and writing stories in our free time", "D. She also understands me well"], a: 0, 
+          ex: ["1. Phân tích: Trạng ngữ thời gian hiện tại 'At the moment'.", 
+               "2. Dịch: Điền vào chỗ trống 4.", 
+               "3. Tại sao chọn A: 'At the moment, Nhi is at an English camp...' (Ngay lúc này, Nhi đang ở trại hè... nên tôi rất nhớ cô ấy). Giải thích hoàn hảo cho cảm xúc 'I miss her' ở câu chốt.", 
+               "4. Tại sao sai: Nếu chọn các câu khác thì không có lý do gì hợp lý để đột ngột tác giả nói 'Tôi rất nhớ cô ấy'."] }
+    ]
+};
+
+// --- LOGIC GIAO DIỆN & ÂM THANH ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(isCorrect) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    if (isCorrect) {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1);
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+    } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+}
+
+function renderUI() {
+    const pContainer = document.getElementById('passagesContainer');
+    db.passages.forEach(p => {
+        let div = document.createElement('div');
+        div.className = 'passage-card';
+        div.innerHTML = `
+            <h3>${p.title}</h3>
+            <div class="passage-text">${p.en}</div>
+            <button class="translate-btn" onclick="toggleTrans('${p.id}')">BẢN DỊCH ĐẦY ĐỦ 🌟</button>
+            <div class="translation-box" id="trans_${p.id}">${p.vi}</div>
+        `;
+        pContainer.appendChild(div);
+    });
+
+    const gContainer = document.getElementById('glossaryContainer');
+    db.words.forEach(w => {
+        let tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${w.w}</strong></td><td><span class="type-badge">${w.t}</span></td><td>${w.m}</td>`;
+        gContainer.appendChild(tr);
+    });
+
+    const qContainer = document.getElementById('questionsContainer');
+    db.questions.forEach((q, i) => {
+        let div = document.createElement('div');
+        div.className = 'question-card';
+        div.id = `qCard_${q.id}`;
+        
+        let optsHtml = '';
+        let optsMap = q.o.map((text, idx) => ({text, idx})).sort(() => Math.random() - 0.5);
+        
+        optsMap.forEach(o => {
+            optsHtml += `<button class="option-btn" data-correct="${o.idx === q.a}" onclick="checkAnswer(this, ${q.id}, ${o.idx === q.a})">${o.text}</button>`;
+        });
+
+        div.innerHTML = `
+            <div class="question-title">Question ${i + 1}</div>
+            <div class="question-text">${q.q}</div>
+            <div class="options-grid" id="optGrid_${q.id}">${optsHtml}</div>
+            <div class="explanation-box" id="exp_${q.id}">
+                <div style="font-weight:900; color:var(--primary); margin-bottom:10px;">💡 GIẢI THÍCH CHI TIẾT:</div>
+                ${q.ex.map(line => `<div class="exp-step">${line}</div>`).join('')}
+            </div>
+        `;
+        qContainer.appendChild(div);
+    });
+}
+
+function toggleTrans(id) {
+    const el = document.getElementById(`trans_${id}`);
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+let score = 0;
+let answered = 0;
+
+function checkAnswer(btn, qId, isCorrect) {
+    const grid = document.getElementById(`optGrid_${qId}`);
+    const btns = grid.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    
+    if(isCorrect) {
+        btn.classList.add('correct');
+        playSound(true);
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        document.getElementById(`qCard_${qId}`).classList.add('shake');
+        playSound(false);
+        btns.forEach(b => { if(b.getAttribute('data-correct') === 'true') b.classList.add('correct'); });
+    }
+    
+    document.getElementById(`exp_${qId}`).style.display = 'block';
+    answered++;
+}
+
+// Timer Logic
+let time = 600;
+let timerInt = null;
+const timerBtn = document.getElementById('startTimerBtn');
+const timerDisp = document.getElementById('timerDisplay');
+
+timerBtn.onclick = () => {
+    if(timerInt) {
+        clearInterval(timerInt);
+        timerInt = null;
+        timerBtn.innerText = 'TIẾP TỤC TÍNH GIỜ';
+        timerBtn.style.background = 'var(--correct)';
+    } else {
+        timerBtn.innerText = 'TẠM DỪNG TÍNH GIỜ';
+        timerBtn.style.background = 'var(--wrong)';
+        timerInt = setInterval(() => {
+            time--;
+            let m = Math.floor(time / 60).toString().padStart(2, '0');
+            let s = (time % 60).toString().padStart(2, '0');
+            timerDisp.innerText = `${m}:${s}`;
+            if(time <= 0) {
+                clearInterval(timerInt);
+                alert("Đã hết giờ làm bài. Bạn vẫn có thể tiếp tục làm, nhưng nhớ là trong phòng thi thật, bạn chỉ nên làm một bài như thế này trong 10 phút thôi nha.");
+            }
+        }, 1000);
+    }
+};
+
+// Confetti Effect
+function shootConfetti() {
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let particles = [];
+    for(let i=0; i<100; i++) {
+        particles.push({
+            x: canvas.width/2, y: canvas.height/2,
+            vx: (Math.random()-0.5)*20, vy: (Math.random()-1)*20,
+            color: ['#6C5CE7', '#00CEC9', '#FD79A8', '#FDCB6E', '#00B894'][Math.floor(Math.random()*5)],
+            size: Math.random()*8+4
+        });
+    }
+    function render() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        let active = false;
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.5;
+            if(p.y < canvas.height) active = true;
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+        });
+        if(active) requestAnimationFrame(render);
+    }
+    render();
+}
+
+document.getElementById('submitBtn').onclick = () => {
+    const total = db.questions.length;
+    document.getElementById('finalScore').innerText = `${score}/${total}`;
+    
+    let msg = "";
+    let pct = score/total;
+    if(pct < 0.5) msg = "Điểm lần này chưa cao lắm, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+    else if(pct < 0.8) msg = "Con đã có tiến bộ khá ổn rồi, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+    else { msg = "Thiên tài! Làm tốt lắm, con đã xuất sắc ring điểm tuyệt đối!"; shootConfetti(); }
+    
+    document.getElementById('finalMsg').innerText = msg;
+    document.getElementById('resultModal').style.display = 'flex';
+};
+
+document.getElementById('closeModalBtn').onclick = () => {
+    document.getElementById('resultModal').style.display = 'none';
+};
+
+window.onload = renderUI;
+</script>
+</body>
+</html>
